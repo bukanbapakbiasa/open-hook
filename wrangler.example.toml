@@ -1,0 +1,23 @@
+name = "open-hook"
+compatibility_date = "2024-01-01"
+main = "src/index.ts"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "data"
+database_name = "your-database-name"
+database_id = "your-database-id-here"
+
+[observability]
+[observability.logs]
+enabled = false
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+# Optional: Scheduled cleanup (runs daily at 2 AM UTC)
+[triggers]
+crons = ["0 2 * * *"]

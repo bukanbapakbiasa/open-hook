@@ -1,0 +1,60 @@
+{
+  "name": "open-hook",
+  "version": "1.0.0",
+  "description": "Open source webhook receiver and request inspection tool built on Cloudflare Workers",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "npm run build:frontend && tsc",
+    "build:frontend": "vite build",
+    "dev:frontend": "vite",
+    "db:setup:dev": "wrangler d1 execute data --local --file=migrations/0001_initial.sql",
+    "db:setup:prod": "wrangler d1 execute data --file=migrations/0001_initial.sql",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^4.10.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251014.0",
+    "@types/node": "^20.10.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@types/uuid": "^9.0.7",
+    "@vitejs/plugin-react": "^4.2.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32",
+    "tailwindcss": "^3.3.6",
+    "typescript": "^5.3.2",
+    "vite": "^5.0.8",
+    "wrangler": "^4.45.3"
+  },
+  "author": "BukanBapakBiasa <sarwonous@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bukanbapakbiasa/open-hook.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bukanbapakbiasa/open-hook/issues"
+  },
+  "homepage": "https://github.com/bukanbapakbiasa/open-hook#readme",
+  "keywords": [
+    "webhook",
+    "cloudflare-workers",
+    "hono",
+    "react",
+    "typescript",
+    "debugging",
+    "api-testing",
+    "developer-tools"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
