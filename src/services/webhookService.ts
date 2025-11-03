@@ -4,7 +4,7 @@ import type { Webhook } from '../types/index.js';
 export class WebhookService {
   constructor(private db: D1Database) {}
 
-  async createWebhook(name: string): Promise<Webhook> {
+  async createWebhook(name: string, session_id: string): Promise<Webhook> {
     const id = uuidv4();
     const url_path = uuidv4().replace(/-/g, ''); // Clean URL path
     const now = Date.now();
@@ -16,15 +16,16 @@ export class WebhookService {
       url_path,
       created_at: now,
       expires_at,
-      request_count: 0
+      request_count: 0,
+      session_id
     };
 
     await this.db
       .prepare(`
-        INSERT INTO webhooks (id, name, url_path, created_at, expires_at, request_count)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO webhooks (id, name, url_path, created_at, expires_at, request_count, session_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `)
-      .bind(id, name, url_path, now, expires_at, 0)
+      .bind(id, name, url_path, now, expires_at, 0, session_id)
       .run();
 
     return webhook;
@@ -48,19 +49,19 @@ export class WebhookService {
     return result as Webhook | null;
   }
 
-  async getAllWebhooks(): Promise<Webhook[]> {
+  async getAllWebhooks(session_id: string): Promise<Webhook[]> {
     const result = await this.db
-      .prepare('SELECT * FROM webhooks WHERE expires_at > ? ORDER BY created_at DESC')
-      .bind(Date.now())
+      .prepare('SELECT * FROM webhooks WHERE expires_at > ? AND session_id = ? ORDER BY created_at DESC')
+      .bind(Date.now(), session_id)
       .all();
 
     return result.results as unknown as Webhook[];
   }
 
-  async deleteWebhook(id: string): Promise<boolean> {
+  async deleteWebhook(id: string, session_id: string): Promise<boolean> {
     const result = await this.db
-      .prepare('DELETE FROM webhooks WHERE id = ?')
-      .bind(id)
+      .prepare('DELETE FROM webhooks WHERE id = ? AND session_id = ?')
+      .bind(id, session_id)
       .run();
 
     return result.success;

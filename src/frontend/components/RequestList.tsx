@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { RequestCard } from './RequestCard';
 import type { WebhookRequest } from '../types';
+import { getSessionID, setSessionID } from '../libs/utils';
 
 interface RequestListProps {
   selectedWebhookId: string | null;
+  onSessionIDChange: (newSessionID: string) => void;
 }
 
-export const RequestList: React.FC<RequestListProps> = ({ selectedWebhookId }) => {
+export const RequestList: React.FC<RequestListProps> = ({ selectedWebhookId, onSessionIDChange }) => {
   const [requests, setRequests] = useState<WebhookRequest[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -34,7 +36,13 @@ export const RequestList: React.FC<RequestListProps> = ({ selectedWebhookId }) =
     }
     try {
       const response = await fetch(`/api/webhooks/${webhookId}/requests`);
-      const data = await response.json() as { requests: WebhookRequest[] };
+      const data = await response.json() as { requests: WebhookRequest[], session_id: string };
+      console.log(data.session_id, getSessionID());
+      if (data.session_id !== getSessionID()) {
+        // replace the session id in local storage
+        setSessionID(data.session_id);
+        onSessionIDChange(data.session_id);
+      }
       setRequests(data.requests || []);
     } catch (error) {
       console.error('Failed to load requests:', error);

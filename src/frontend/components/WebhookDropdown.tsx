@@ -5,24 +5,31 @@ import type { Webhook } from '../types';
 interface WebhookDropdownProps {
   selectedWebhookId: string | null;
   onSelectWebhook: (id: string) => void;
+  sessionID: string;
 }
 
 export const WebhookDropdown: React.FC<WebhookDropdownProps> = ({
   selectedWebhookId,
   onSelectWebhook,
+  sessionID
 }) => {
   const [webhooks, setWebhooks] = useState<Webhook[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-
   useEffect(() => {
+    if (!sessionID) return;
+    setIsLoading(true);
     loadWebhooks();
-  }, []);
+  }, [sessionID]);
 
   const loadWebhooks = async () => {
     try {
-      const response = await fetch('/api/webhooks');
+      const response = await fetch('/api/webhooks', {
+        headers: {
+          'x-session-id': sessionID,
+        }
+      });
       const data = await response.json() as { webhooks: Webhook[] };
       setWebhooks(data.webhooks || []);
     } catch (error) {
@@ -44,6 +51,9 @@ export const WebhookDropdown: React.FC<WebhookDropdownProps> = ({
     try {
       const response = await fetch(`/api/webhooks/${webhookId}`, {
         method: 'DELETE',
+        headers: {
+          'x-session-id': sessionID,
+        }
       });
       
       if (response.ok) {

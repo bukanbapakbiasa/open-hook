@@ -1,9 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { WebhookDropdown } from './WebhookDropdown';
 import { RequestList } from './RequestList';
+import { getSessionID } from '../libs/utils';
 
 export const WebhookManager: React.FC = () => {
   const [selectedWebhookId, setSelectedWebhookId] = useState<string | null>(null);
+  const [sessionID, setSessionID] = useState<string>('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedSessionID = getSessionID();
+      setSessionID(storedSessionID);
+    }
+  }, [])
 
   // Handle URL hash routing
   useEffect(() => {
@@ -32,15 +41,22 @@ export const WebhookManager: React.FC = () => {
     }
   };
 
+  const handleSessionIDChange = (newSessionID: string) => {
+    // Update URL hash
+    setSessionID(newSessionID);
+  };
+
   return (
     <div className="space-y-6 h-[calc(100vh-8rem)]">
       <WebhookDropdown 
         selectedWebhookId={selectedWebhookId}
         onSelectWebhook={handleSelectWebhook}
+        sessionID={sessionID}
       />
       <div className="flex-1">
         <RequestList 
           selectedWebhookId={selectedWebhookId}
+          onSessionIDChange={handleSessionIDChange}
         />
       </div>
     </div>

@@ -49,9 +49,10 @@ export class RequestService {
   async getWebhookRequests(webhook_id: string, limit = 50): Promise<WebhookRequest[]> {
     const result = await this.db
       .prepare(`
-        SELECT * FROM webhook_requests 
-        WHERE webhook_id = ? 
-        ORDER BY created_at DESC 
+        SELECT wr.*, w.id, w.session_id FROM webhook_requests wr
+        JOIN webhooks w ON wr.webhook_id = w.id
+        WHERE wr.webhook_id = ? 
+        ORDER BY wr.created_at DESC 
         LIMIT ?
       `)
       .bind(webhook_id, limit)

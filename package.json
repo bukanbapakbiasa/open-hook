@@ -10,8 +10,9 @@
     "build": "npm run build:frontend && tsc",
     "build:frontend": "vite build",
     "dev:frontend": "vite",
-    "db:setup:dev": "wrangler d1 execute data --local --file=migrations/0001_initial.sql",
-    "db:setup:prod": "wrangler d1 execute data --file=migrations/0001_initial.sql",
+    "db:migrate": "node scripts/migrate.js --local",
+    "db:migrate:prod": "node scripts/migrate.js",
+    "db:create": "node scripts/migrate.js create",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {

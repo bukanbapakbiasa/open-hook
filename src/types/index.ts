@@ -11,6 +11,7 @@ export interface Webhook {
   expires_at: number;
   last_request_at?: number;
   request_count: number;
+  session_id: string;
 }
 
 export interface WebhookRequest {

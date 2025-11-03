@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Webhook } from '../types';
+import { getSessionID } from '../libs/utils';
 
 interface CreateWebhookModalProps {
   isOpen: boolean;
@@ -20,7 +21,7 @@ export const CreateWebhookModal: React.FC<CreateWebhookModalProps> = ({ isOpen, 
     try {
       const response = await fetch('/api/webhooks', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-session-id': getSessionID() },
         body: JSON.stringify({ name: name.trim() })
       });
       

@@ -1,0 +1,1 @@
+ALTER TABLE webhooks ADD column session_id TEXT; -- session are store in the local storage

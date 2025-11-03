@@ -1,5 +1,12 @@
--- Initial migration for webhook receiver
--- Run: wrangler d1 execute data --local --file=migrations/0001_initial.sql
+-- Initial migration for Open Hook
+-- Run: npm run db:migrate
+-- Migration: 0001_initial.sql
+
+-- Create migrations tracking table
+CREATE TABLE IF NOT EXISTS schema_migrations (
+  version TEXT PRIMARY KEY,
+  applied_at INTEGER NOT NULL
+);
 
 -- Create webhooks table
 CREATE TABLE IF NOT EXISTS webhooks (
@@ -33,3 +40,7 @@ CREATE INDEX IF NOT EXISTS idx_webhooks_expires_at ON webhooks(expires_at);
 CREATE INDEX IF NOT EXISTS idx_webhooks_user_id ON webhooks(user_id);
 CREATE INDEX IF NOT EXISTS idx_requests_webhook_id ON webhook_requests(webhook_id);
 CREATE INDEX IF NOT EXISTS idx_requests_created_at ON webhook_requests(created_at);
+
+-- Record this migration as applied
+INSERT OR REPLACE INTO schema_migrations (version, applied_at) 
+VALUES ('0001_initial', strftime('%s', 'now') * 1000);
